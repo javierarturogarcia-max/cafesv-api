@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plan de Respaldos · CaféSV API</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0807;
+    --bg-panel:#12100d;
+    --bg-panel-2:#171410;
+    --line:#2a2620;
+    --ink:#ede6d8;
+    --ink-dim:#9c9484;
+    --cyan:#28e0e0;
+    --amber:#ffb02e;
+    --gold:#f5c877;
+    --magenta:#ff3d8b;
+    --green:#5ef08a;
+    --red:#ff5c5c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Rajdhani',sans-serif;
+    line-height:1.55;
+    padding:48px 20px 80px;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+    background-image:
+      radial-gradient(circle at 15% 0%, rgba(255,176,46,.06), transparent 40%),
+      radial-gradient(circle at 85% 10%, rgba(40,224,224,.05), transparent 45%);
+  }
+  .sheet{max-width:900px;margin:0 auto;}
+
+  /* ---- Botón descargar PDF ---- */
+  .pdf-btn{
+    position:fixed;top:22px;right:22px;z-index:50;
+    display:inline-flex;align-items:center;gap:9px;
+    background:linear-gradient(135deg,var(--amber),var(--gold));
+    color:#1a1206;border:none;border-radius:10px;
+    font-family:'Orbitron',sans-serif;font-weight:700;font-size:13px;
+    letter-spacing:.5px;padding:12px 18px;cursor:pointer;
+    box-shadow:0 6px 24px rgba(255,176,46,.35);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .pdf-btn:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(255,176,46,.5);}
+  .pdf-btn svg{width:17px;height:17px;}
+
+  /* ---- Encabezado / signature ---- */
+  .hero{
+    border:1px solid var(--line);
+    border-radius:16px;
+    background:linear-gradient(180deg,var(--bg-panel),var(--bg));
+    padding:34px 34px 28px;
+    position:relative;overflow:hidden;
+  }
+  .hero::before{
+    content:"";position:absolute;inset:0;
+    background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(255,255,255,.012) 3px 4px);
+    pointer-events:none;
+  }
+  .eyebrow{
+    font-family:'JetBrains Mono',monospace;font-size:11px;
+    letter-spacing:3px;text-transform:uppercase;color:var(--cyan);
+    display:flex;align-items:center;gap:10px;margin-bottom:16px;
+  }
+  .eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;
+    background:var(--green);box-shadow:0 0 10px var(--green);}
+  h1{
+    font-family:'Orbitron',sans-serif;font-weight:900;
+    font-size:clamp(26px,5vw,42px);line-height:1.05;
+    color:var(--ink);letter-spacing:.5px;
+  }
+  h1 .accent{color:var(--amber);}
+  .subtitle{font-size:18px;color:var(--ink-dim);margin-top:10px;font-weight:500;}
+
+  .meta{
+    display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:22px;
+    padding-top:20px;border-top:1px dashed var(--line);
+    font-family:'JetBrains Mono',monospace;font-size:12.5px;
+  }
+  .meta div{color:var(--ink-dim);}
+  .meta b{color:var(--gold);font-weight:500;}
+  .team{color:var(--cyan) !important;}
+
+  /* ---- Readout RPO/RTO ---- */
+  .readout{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:24px;}
+  .gauge{
+    border:1px solid var(--line);border-radius:12px;
+    background:var(--bg-panel-2);padding:16px 18px;
+  }
+  .gauge .label{font-family:'JetBrains Mono',monospace;font-size:10.5px;
+    letter-spacing:2px;text-transform:uppercase;color:var(--ink-dim);}
+  .gauge .value{font-family:'Orbitron',sans-serif;font-weight:700;
+    font-size:26px;margin-top:6px;}
+  .gauge .value.c{color:var(--cyan);}
+  .gauge .value.a{color:var(--amber);}
+  .gauge .value.g{color:var(--green);}
+  .gauge .hint{font-size:12.5px;color:var(--ink-dim);margin-top:2px;}
+
+  /* ---- Secciones ---- */
+  section{margin-top:34px;}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:16px;}
+  .sec-num{font-family:'Orbitron',sans-serif;font-weight:700;font-size:15px;
+    color:var(--amber);border:1px solid var(--amber);border-radius:8px;
+    padding:3px 10px;flex:none;}
+  h2{font-family:'Orbitron',sans-serif;font-weight:600;font-size:20px;
+    color:var(--ink);letter-spacing:.3px;}
+
+  .card{
+    border:1px solid var(--line);border-radius:12px;
+    background:var(--bg-panel);padding:4px 0;overflow:hidden;
+  }
+  table{width:100%;border-collapse:collapse;font-size:14.5px;}
+  th,td{text-align:left;padding:12px 18px;border-bottom:1px solid var(--line);}
+  th{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;
+    text-transform:uppercase;color:var(--cyan);font-weight:500;background:var(--bg-panel-2);}
+  tr:last-child td{border-bottom:none;}
+  td b{color:var(--gold);font-weight:600;}
+  .yes{color:var(--green);font-weight:700;}
+  .no{color:var(--red);font-weight:700;}
+
+  p{font-size:15.5px;color:var(--ink);margin:2px 0 14px;}
+  .note{
+    border-left:3px solid var(--cyan);background:rgba(40,224,224,.05);
+    padding:12px 16px;border-radius:0 8px 8px 0;font-size:14.5px;
+    color:var(--ink);margin-top:8px;
+  }
+  .note b{color:var(--cyan);}
+
+  /* ---- Bloques de código ---- */
+  .code{
+    background:#0c0a08;border:1px solid var(--line);border-radius:10px;
+    padding:14px 18px;margin:10px 0 16px;overflow-x:auto;
+    font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.7;
+    color:var(--gold);
+  }
+  .code .cmt{color:var(--ink-dim);}
+  .code .cmd{color:var(--green);}
+  .step-title{font-family:'JetBrains Mono',monospace;font-size:12.5px;
+    color:var(--magenta);letter-spacing:.5px;margin:16px 0 2px;font-weight:700;}
+
+  footer{margin-top:44px;padding-top:20px;border-top:1px solid var(--line);
+    font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ink-dim);
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  footer .accent{color:var(--amber);}
+
+  @media (max-width:640px){
+    .readout{grid-template-columns:1fr;}
+    body{padding:44px 14px 60px;}
+    .hero{padding:26px 20px;}
+    th,td{padding:10px 12px;font-size:13.5px;}
+    .pdf-btn span{display:none;}
+  }
+
+  /* ---- Impresión / PDF ---- */
+  @media print{
+    body{padding:0;background:var(--bg);}
+    .pdf-btn{display:none;}
+    .sheet{max-width:100%;}
+    section{break-inside:avoid;}
+    .hero{break-inside:avoid;}
+  }
+</style>
+</head>
+<body>
+
+<button class="pdf-btn" onclick="window.print()" aria-label="Descargar como PDF">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>
+  </svg>
+  <span>Descargar PDF</span>
+</button>
+
+<div class="sheet">
+
+  <div class="hero">
+    <div class="eyebrow">Documento DevOps · Estrategia de respaldo</div>
+    <h1>Plan de <span class="accent">Respaldos</span><br>CaféSV API</h1>
+    <p class="subtitle">API REST de Fincas Cafetaleras de El Salvador · PostgreSQL</p>
+
+    <div class="meta">
+      <div>PROYECTO&nbsp; <b>CaféSV API</b></div>
+      <div>BASE DE DATOS&nbsp; <b>PostgreSQL · cafesv</b></div>
+      <div class="team">EQUIPO&nbsp; Javier A. García Mineros · Francisco Arcides Canales</div>
+    </div>
+
+    <div class="readout">
+      <div class="gauge">
+        <div class="label">RPO · Pérdida máx.</div>
+        <div class="value c">≤ 24 h</div>
+        <div class="hint">Snapshot diario</div>
+      </div>
+      <div class="gauge">
+        <div class="label">RTO · Recuperación</div>
+        <div class="value a">≤ 1 h</div>
+        <div class="hint">Restore desde .dump</div>
+      </div>
+      <div class="gauge">
+        <div class="label">Retención</div>
+        <div class="value g">7 días</div>
+        <div class="hint">Regla 3-2-1</div>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">01</span><h2>¿Qué información se respalda?</h2></div>
+    <div class="card">
+      <table>
+        <thead><tr><th>Elemento</th><th>¿Respaldo?</th><th>Detalle</th></tr></thead>
+        <tbody>
+          <tr><td><b>Base de datos PostgreSQL</b></td><td class="yes">Sí</td><td>Esquema + datos de la tabla <code>fincas</code>, mediante respaldo lógico con <code>pg_dump</code>.</td></tr>
+          <tr><td><b>Esquema y datos semilla</b></td><td class="yes">Sí</td><td>Archivos <code>database/</code> versionados en Git; reconstruyen la BD desde cero.</td></tr>
+          <tr><td><b>Código fuente</b></td><td class="yes">Sí</td><td>Alojado en GitHub: el remoto es una copia distribuida del proyecto.</td></tr>
+          <tr><td><b>Variables de entorno</b></td><td class="no">No*</td><td>Se documentan en <code>.env.example</code>; los valores reales viven en el gestor de secretos de la nube.</td></tr>
+          <tr><td><b>node_modules</b></td><td class="no">No</td><td>Se regeneran con <code>npm ci</code>; no tiene sentido respaldarlos.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">02</span><h2>Frecuencia de los respaldos</h2></div>
+    <div class="card">
+      <table>
+        <thead><tr><th>Tipo de respaldo</th><th>Frecuencia</th><th>Responsable</th></tr></thead>
+        <tbody>
+          <tr><td>Respaldo automático gestionado (Render / Railway / Neon)</td><td><b>Diario</b></td><td>Plataforma cloud</td></tr>
+          <tr><td>Respaldo lógico manual (<code>pg_dump</code>) antes de despliegues mayores</td><td><b>Por evento</b></td><td>Equipo de desarrollo</td></tr>
+          <tr><td>Respaldo del código (<code>git push</code>)</td><td><b>En cada cambio</b></td><td>Equipo de desarrollo</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">03</span><h2>¿Dónde se almacenan?</h2></div>
+    <div class="card">
+      <table>
+        <thead><tr><th>Copia</th><th>Ubicación</th></tr></thead>
+        <tbody>
+          <tr><td><b>Primaria</b></td><td>Snapshots automáticos del proveedor de base de datos en la nube (Render / Railway / Neon).</td></tr>
+          <tr><td><b>Secundaria</b></td><td>Archivo <code>.dump</code> descargado y guardado en un medio distinto (Google Drive del equipo).</td></tr>
+          <tr><td><b>Estructura / código</b></td><td>Repositorio Git remoto en GitHub.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note"><b>Regla 3-2-1:</b> 3 copias de los datos, en 2 medios distintos, con 1 copia fuera del sitio principal.</div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">04</span><h2>Procedimiento de recuperación ante fallos</h2></div>
+    <p>Objetivos de servicio: <b>RPO ≤ 24 h</b> (pérdida máxima de datos tolerable) y <b>RTO ≤ 1 h</b> (tiempo máximo de recuperación).</p>
+
+    <div class="step-title">a) Crear un respaldo lógico</div>
+    <div class="code"><span class="cmt"># Genera un archivo comprimido con toda la base de datos</span><br><span class="cmd">pg_dump</span> "$DATABASE_URL" -F c -f cafesv_$(date +%Y%m%d).dump</div>
+
+    <div class="step-title">b) Restaurar desde el respaldo</div>
+    <div class="code"><span class="cmt"># 1. Crear base de datos limpia (si aplica)</span><br><span class="cmd">createdb</span> cafesv<br><br><span class="cmt"># 2. Restaurar el archivo .dump</span><br><span class="cmd">pg_restore</span> --clean --if-exists -d "$DATABASE_URL" cafesv_YYYYMMDD.dump</div>
+
+    <div class="step-title">c) Reconstrucción total desde el repositorio (plan B)</div>
+    <div class="code"><span class="cmd">git</span> clone &lt;repo&gt;<br><span class="cmd">npm</span> ci<br><span class="cmd">npm</span> run db:seed&nbsp;&nbsp;<span class="cmt"># recrea esquema + datos semilla</span></div>
+
+    <div class="step-title">d) Verificación posterior</div>
+    <div class="code"><span class="cmd">curl</span> https://&lt;url-produccion&gt;/health/db&nbsp;&nbsp;<span class="cmt"># debe responder {"status":"ok"}</span></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">05</span><h2>Retención y verificación</h2></div>
+    <div class="card">
+      <table>
+        <tbody>
+          <tr><td><b>Retención</b></td><td>Se conservan los últimos <b>7 respaldos diarios</b>.</td></tr>
+          <tr><td><b>Verificación mensual</b></td><td>Se restaura un respaldo en una base de datos de prueba para confirmar que es recuperable.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note"><b>Principio clave:</b> un respaldo que no se ha probado no es un respaldo. La verificación periódica es parte del plan, no un extra.</div>
+  </section>
+
+  <footer>
+    <div>CaféSV API · Plan de Respaldos <span class="accent">v1.0</span></div>
+    <div>Javier A. García Mineros · Francisco Arcides Canales</div>
+  </footer>
+
+</div>
+</body>
+</html>

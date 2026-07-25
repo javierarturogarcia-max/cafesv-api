@@ -1,0 +1,32 @@
+{
+  "name": "cafesv-api",
+  "version": "1.0.0",
+  "description": "API REST de fincas cafetaleras de El Salvador — proyecto DevOps/CI-CD (Express + PostgreSQL)",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "db:init": "node src/db/init.js",
+    "db:seed": "node src/db/init.js --seed",
+    "test": "node --test tests/*.test.js",
+    "lint": "node --check src/app.js && node --check src/server.js"
+  },
+  "keywords": ["express", "postgresql", "rest", "devops", "ci-cd", "el-salvador", "cafe"],
+  "author": "Javier Arturo Garcia Mineros y Francisco Arcides Canales",
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "morgan": "^1.10.0",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "supertest": "^7.0.0"
+  }
+}
